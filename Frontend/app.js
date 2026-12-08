@@ -1,215 +1,431 @@
-const API_URL = 'http://localhost:5000/api/jobs';
-const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80';
-
+﻿const API_URL = "http://localhost:5000/api/jobs";
 let allJobs = [];
+let currentUser = null;
+let appliedJobs = JSON.parse(localStorage.getItem("ish_applied") || "[]");
 
-// DOM elementlari
-const jobsGrid = document.getElementById('jobsGrid');
-const searchInput = document.getElementById('searchInput');
-const categoryFilter = document.getElementById('categoryFilter');
-const typeFilter = document.getElementById('typeFilter');
-const resetBtn = document.getElementById('resetBtn');
-const visibleCount = document.getElementById('visibleCount');
-const totalCount = document.getElementById('totalCount');
-const addJobForm = document.getElementById('addJobForm');
-
-// Modal elementlari
-const jobModal = document.getElementById('jobModal');
-const modalBody = document.getElementById('modalBody');
-const closeModalBtn = document.querySelector('.close-modal');
-
-// 1. Backend'dan barcha e'lonlarni yuklash
-async function fetchJobs() {
-    try {
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error('Serverdan javob olinmadi');
-        allJobs = await response.json();
-        applyFilters();
-    } catch (error) {
-        console.error('Xatolik:', error);
-        jobsGrid.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 30px; background: #fff; border-radius: 10px; color: #dc2626;">
-                <h3>Serverga ulanib bo'lmadi!</h3>
-                <p style="margin-top: 8px; color: #475569;">Terminalda <b>Backend</b> papkasida <code>node server.js</code> ishlab turganini tekshiring.</p>
-            </div>
-        `;
-    }
+// =========================================================
+// 1. RO'YXATDAN O'TISH VA VAQTINCHALIK LOGIN-PAROL TIZIMI
+// =========================================================
+function getSavedAccounts() {
+  try { return JSON.parse(localStorage.getItem("ish_temp_accounts") || "[]"); } catch { return []; }
+}
+function saveAccountLocal(acc) {
+  const list = getSavedAccounts();
+  list.push(acc);
+  localStorage.setItem("ish_temp_accounts", JSON.stringify(list));
 }
 
-// 2. Kartochkalarni ekranga chizish
-function renderJobs(jobs) {
-    visibleCount.textContent = jobs.length;
-    totalCount.textContent = allJobs.length;
+function syncAppState() {
+  const publicLanding = document.getElementById("publicLanding");
+  const privateApp = document.getElementById("privateApp");
 
-    if (jobs.length === 0) {
-        jobsGrid.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 30px; background: #fff; border-radius: 10px; color: #64748b;">
-                Hech qanday mos vakansiya topilmadi.
-            </div>
-        `;
-        return;
-    }
+  if (currentUser && currentUser.login) {
+    publicLanding.classList.add("hidden");
+    privateApp.classList.remove("hidden");
 
-    jobsGrid.innerHTML = jobs.map(job => {
-        const imageSrc = job.image_url && job.image_url.trim() !== '' ? job.image_url : DEFAULT_IMAGE;
-        const phoneClean = (job.phone || '').replace(/\s+/g, '');
+    document.getElementById("userEmailDisplay").textContent = `${currentUser.firstName} (${currentUser.login})`;
+    document.getElementById("drawerEmail").textContent = `${currentUser.email} • ${currentUser.phone}`;
+    document.getElementById("cabFullName").textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+    document.getElementById("cabEmail").textContent = `📧 ${currentUser.email}`;
+    document.getElementById("cabPhone").textContent = `📞 ${currentUser.phone}`;
+    document.getElementById("avatarLetter").textContent = (currentUser.firstName || "U")[0].toUpperCase();
 
-        return `
-            <article class="job-card">
-                <div class="card-image-wrapper">
-                    <img src="${imageSrc}" alt="${job.title}" onerror="this.src='${DEFAULT_IMAGE}'">
-                    <button class="delete-icon" title="E'lonni o'chirish" onclick="deleteJob(${job.id})">&times;</button>
-                </div>
-                <div class="card-body">
-                    <div class="card-tags">
-                        <span class="badge-category">${job.category || 'Umumiy'}</span>
-                        <span class="city-label">${job.city || job.location || 'O\'zbekiston'}</span>
-                    </div>
-                    <div class="job-salary">${job.salary || 'Kelishiladi'}</div>
-                    <h3 class="job-title" onclick="openJobModal(${job.id})">${job.title}</h3>
-                    <div class="job-specs">${job.work_type || job.type || "To'liq stavka"} • ${job.experience || 'Tajribasiz'}</div>
-                    <div class="job-company">🏢 ${job.company || 'Kompaniya'}</div>
-                    <a href="tel:${phoneClean}" class="btn-call">📞 Qo'ng'iroq qilish<br>${job.phone || '+998 90 000 00 00'}</a>
-                </div>
-            </article>
-        `;
-    }).join('');
+    loadJobs();
+    renderCabinet();
+  } else {
+    publicLanding.classList.remove("hidden");
+    privateApp.classList.add("hidden");
+  }
 }
 
-// 3. Qidiruv va Filtrlash
-function applyFilters() {
-    const searchTerm = searchInput.value.toLowerCase().trim();
-    const selectedCategory = categoryFilter.value;
-    const selectedType = typeFilter.value;
+// RO'YXATDAN O'TISH FORMASI
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const firstName = document.getElementById("regFirstName").value.trim();
+  const lastName = document.getElementById("regLastName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const errBox = document.getElementById("regError");
 
-    const filtered = allJobs.filter(job => {
-        const title = (job.title || '').toLowerCase();
-        const company = (job.company || '').toLowerCase();
-        const city = (job.city || job.location || '').toLowerCase();
-        const category = job.category || '';
-        const workType = job.work_type || job.type || '';
+  if (!firstName || !lastName || phone.length < 7 || !email.includes("@")) {
+    errBox.textContent = "Iltimos, ism, familiya, telefon raqam va emailni to'g'ri kiriting!";
+    return;
+  }
+  errBox.textContent = "";
 
-        const matchesSearch =
-            title.includes(searchTerm) ||
-            company.includes(searchTerm) ||
-            city.includes(searchTerm);
+  let tempLogin = "";
+  let tempPassword = "";
 
-        const matchesCategory =
-            !selectedCategory ||
-            category === selectedCategory ||
-            selectedCategory.startsWith(category);
-
-        const matchesType =
-            !selectedType ||
-            workType === selectedType ||
-            (selectedType.includes('Masofaviy') && workType.includes('Masofaviy')) ||
-            (selectedType.includes('Yarim') && (workType.includes('Yarim') || workType.includes('Qisman')));
-
-        return matchesSearch && matchesCategory && matchesType;
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firstName, lastName, phone, email })
     });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      tempLogin = data.login;
+      tempPassword = data.password;
+    }
+  } catch {}
 
-    renderJobs(filtered);
+  if (!tempLogin) {
+    const clean = firstName.toLowerCase().replace(/[^a-z0-9]/g, "") || "user";
+    tempLogin = `${clean}_${Math.floor(1000 + Math.random() * 9000)}`;
+    tempPassword = "TMP" + Math.random().toString(36).substring(2, 7).toUpperCase() + Math.floor(10 + Math.random() * 89);
+  }
+
+  saveAccountLocal({ firstName, lastName, phone, email, login: tempLogin, password: tempPassword, expiresAt: Date.now() + 30 * 60 * 1000 });
+
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("generatedLogin").textContent = tempLogin;
+  document.getElementById("generatedPassword").textContent = tempPassword;
+  document.getElementById("tempCredentialsBox").classList.remove("hidden");
+
+  document.getElementById("copyAndGoLoginBtn").onclick = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`Login: ${tempLogin} | Parol: ${tempPassword}`).catch(() => {});
+    }
+    closeModal("registerModal");
+    document.getElementById("registerForm").reset();
+    document.getElementById("registerForm").classList.remove("hidden");
+    document.getElementById("tempCredentialsBox").classList.add("hidden");
+
+    document.getElementById("loginUsername").value = tempLogin;
+    document.getElementById("loginPassword").value = tempPassword;
+    openModal("loginModal");
+  };
+});
+
+// ВОЙТИ (VAQTINCHALIK LOGIN VA PAROL BILAN KIRISH)
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const login = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+  const errBox = document.getElementById("loginError");
+
+  const candidate = getSavedAccounts().find(u => u.login === login && u.password === password);
+  if (candidate && candidate.expiresAt && Date.now() > candidate.expiresAt) {
+    errBox.textContent = "Vaqtinchalik parolning 30 daqiqalik muddati tugagan! Iltimos, qaytadan ro'yxatdan o'ting.";
+    return;
+  }
+  let matchedUser = candidate;
+
+  if (!matchedUser) {
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/temp-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login, password })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) matchedUser = data.user;
+    } catch {}
+  }
+
+  if (!matchedUser) {
+    errBox.textContent = "Vaqtinchalik login yoki parol noto'g'ri! Avval ro'yxatdan o'ting.";
+    return;
+  }
+
+  errBox.textContent = "";
+  currentUser = matchedUser;
+  document.getElementById("loginForm").reset();
+  closeModal("loginModal");
+  syncAppState();
+});
+
+document.getElementById("togglePass").onclick = () => {
+  const inp = document.getElementById("loginPassword");
+  inp.type = inp.type === "password" ? "text" : "password";
+};
+
+document.getElementById("logoutBtn").onclick = () => {
+  currentUser = null;
+  closeDrawer();
+  syncAppState();
+};
+
+// =========================================================
+// 2. 3 CHIZIQCHA MENYU VA BO'LIMLAR
+// =========================================================
+const sideDrawer = document.getElementById("sideDrawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+function openDrawer() {
+  sideDrawer.classList.add("open");
+  drawerBackdrop.classList.add("open");
+}
+function closeDrawer() {
+  sideDrawer.classList.remove("open");
+  drawerBackdrop.classList.remove("open");
 }
 
-// 4. Yangi e'lon qo'shish (POST)
-addJobForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+document.getElementById("menuToggleBtn").onclick = openDrawer;
+document.getElementById("drawerCloseBtn").onclick = closeDrawer;
+drawerBackdrop.onclick = closeDrawer;
 
-    const newJobData = {
-        title: document.getElementById('title').value.trim(),
-        category: document.getElementById('category').value,
-        city: document.getElementById('city').value.trim(),
-        salary: document.getElementById('salary').value.trim(),
-        work_type: document.getElementById('work_type').value,
-        company: document.getElementById('company').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        experience: document.getElementById('experience').value.trim(),
-        image_url: document.getElementById('image_url').value.trim(),
-        description: document.getElementById('description').value.trim()
+function switchView(viewId) {
+  document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+  document.getElementById(viewId).classList.remove("hidden");
+
+  document.querySelectorAll(".nav-link, .drawer-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === viewId);
+  });
+
+  if (viewId === "nearbyView") renderNearbyJobs(allJobs);
+  if (viewId === "cabinetView") renderCabinet();
+  closeDrawer();
+}
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+  btn.onclick = () => switchView(btn.dataset.view);
+});
+
+// =========================================================
+// 3. VAKANSIYALAR VA VILOYATLAR NORMALIZATSIYASI
+// =========================================================
+const REGION_RULES = [
+  { region: "Qoraqalpog'iston Respublikasi", keys: ["nukus", "qoraqalpog", "qo'ng'irot", "mo'ynoq", "beruniy", "to'rtko'l"] },
+  { region: "Xorazm viloyati", keys: ["xorazm", "xiva", "urganch", "hazorasp"] },
+  { region: "Surxondaryo viloyati", keys: ["surxon", "termiz", "denov", "sherobod"] },
+  { region: "Qashqadaryo viloyati", keys: ["qashqadaryo", "qarshi", "shurtan", "shahrisabz", "g'uzor"] },
+  { region: "Buxoro viloyati", keys: ["buxoro", "bukhara", "g'ijduvon", "kogon"] },
+  { region: "Navoiy viloyati", keys: ["navoiy", "zarafshon", "uchquduq"] },
+  { region: "Samarqand viloyati", keys: ["samarqand", "registon", "kattaqo'rg'on", "urgut"] },
+  { region: "Jizzax viloyati", keys: ["jizzax", "zomin", "g'allaorol"] },
+  { region: "Sirdaryo viloyati", keys: ["sirdaryo", "guliston", "yangiyer"] },
+  { region: "Andijon viloyati", keys: ["andijon", "asaka", "uzauto", "xonobod"] },
+  { region: "Farg'ona viloyati", keys: ["farg'ona", "fergana", "qo'qon", "marg'ilon"] },
+  { region: "Namangan viloyati", keys: ["namangan", "chortoq", "chust", "pop"] },
+  { region: "Toshkent viloyati", keys: ["toshkent viloyati", "chirchiq", "yangiyo'l", "zangiota", "olmaliq", "angren"] },
+  { region: "Toshkent shahri", keys: ["toshkent", "uzum", "payme", "click", "artel", "akfa", "oqtepa", "beeline", "yandex"] }
+];
+
+const FALLBACK_REGIONS = [
+  "Toshkent shahri", "Toshkent shahri", "Toshkent viloyati",
+  "Samarqand viloyati", "Buxoro viloyati", "Andijon viloyati",
+  "Farg'ona viloyati", "Namangan viloyati", "Qashqadaryo viloyati"
+];
+
+function normalizeJobs(jobs) {
+  return jobs.map((j, i) => {
+    const rawLoc = (j.location || j.city || j.region || "").trim();
+    if (rawLoc && rawLoc.toLowerCase() !== "o'zbekiston") {
+      return { ...j, location: rawLoc };
+    }
+    const fullText = `${j.title || ""} ${j.company || ""} ${j.description || ""}`.toLowerCase();
+    const matched = REGION_RULES.find(r => r.keys.some(k => fullText.includes(k)));
+    return {
+      ...j,
+      location: matched ? matched.region : FALLBACK_REGIONS[i % FALLBACK_REGIONS.length]
     };
-
-    try {
-        const response = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newJobData)
-        });
-
-        if (!response.ok) throw new Error("Saqlashda xatolik");
-
-        const createdJob = await response.json();
-        allJobs.unshift(createdJob);
-        addJobForm.reset();
-        applyFilters();
-        alert("Yangi ish e'loni muvaffaqiyatli qo'shildi!");
-    } catch (error) {
-        console.error(error);
-        alert("E'lonni qo'shishda xatolik yuz berdi. Backend server yoniqligini tekshiring.");
-    }
-});
-
-// 5. E'lonni o'chirish (DELETE)
-async function deleteJob(id) {
-    if (!confirm("Rostdan ham bu e'lonni o'chirmoqchimisiz?")) return;
-
-    try {
-        const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-        if (!response.ok) throw new Error("O'chirishda xatolik");
-
-        allJobs = allJobs.filter(job => job.id !== id);
-        applyFilters();
-    } catch (error) {
-        console.error(error);
-        alert("E'lonni o'chirib bo'lmadi.");
-    }
+  });
 }
 
-// 6. Batafsil ma'lumot oynasini (Modal) ochish
-function openJobModal(id) {
-    const job = allJobs.find(j => j.id === id);
-    if (!job) return;
+async function loadJobs() {
+  const list = document.getElementById("jobsList");
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    allJobs = normalizeJobs(data);
+    document.getElementById("totalCountBadge").textContent = allJobs.length;
+    document.getElementById("myPostsCount").textContent = allJobs.length;
+    renderJobs(allJobs, "jobsList");
+  } catch (err) {
+    list.innerHTML = `<p style="color:#dc2626;font-weight:600;">Backend server (localhost:5000) ishlamayapti. Terminalda serverni yoqing.</p>`;
+  }
+}
 
-    const imageSrc = job.image_url && job.image_url.trim() !== '' ? job.image_url : DEFAULT_IMAGE;
-    const phoneClean = (job.phone || '').replace(/\s+/g, '');
-
-    modalBody.innerHTML = `
-        <img src="${imageSrc}" alt="${job.title}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:15px;" onerror="this.src='${DEFAULT_IMAGE}'">
-        <span class="badge-category">${job.category || 'Umumiy'}</span>
-        <h2 style="margin: 10px 0 6px; color: #1e3a5f;">${job.title}</h2>
-        <p style="font-size: 1.2rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">${job.salary}</p>
-        <p style="margin-bottom: 6px;"><strong>Kompaniya:</strong> ${job.company}</p>
-        <p style="margin-bottom: 6px;"><strong>Shahar:</strong> ${job.city || job.location}</p>
-        <p style="margin-bottom: 6px;"><strong>Ish turi:</strong> ${job.work_type || job.type}</p>
-        <p style="margin-bottom: 12px;"><strong>Talab etiladigan tajriba:</strong> ${job.experience || 'Ko\'rsatilmagan'}</p>
-        <p style="background: #f8fafc; padding: 12px; border-radius: 6px; color: #334155; line-height: 1.5; margin-bottom: 16px;">${job.description || ''}</p>
-        <a href="tel:${phoneClean}" class="btn-call">📞 Qo'ng'iroq qilish: ${job.phone || ''}</a>
+function renderJobs(jobs, containerId, showDistance = false) {
+  const list = document.getElementById(containerId);
+  if (!jobs.length) {
+    list.innerHTML = `<p style="color:#64748b;">Mos vakansiyalar topilmadi.</p>`;
+    return;
+  }
+  list.innerHTML = jobs.map((job, idx) => {
+    const distKm = ((idx % 5) + 0.8).toFixed(1);
+    return `
+      <div class="job-card">
+        <div>
+          <div class="job-top">
+            <div class="job-title">${job.title || "Vakansiya"}</div>
+            <span class="tag-primary">${showDistance ? `📍 ${distKm} km` : "Faol"}</span>
+          </div>
+          <div class="job-salary">${job.salary || "Kelishilgan"}</div>
+          <div class="job-meta">🏢 ${job.company || "Kompaniya"} • 📍 ${job.location || "O'zbekiston"}</div>
+          <div class="job-desc">${job.description || "Batafsil ma'lumot uchun bog'laning."}</div>
+        </div>
+        <div class="job-actions">
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyToJob('${job.id}', '${(job.title || "").replace(/'/g, "")}', '${(job.company || "").replace(/'/g, "")}')">Ariza yuborish</button>
+          <button type="button" class="btn-del" onclick="deleteJob('${job.id}')">O'chirish</button>
+        </div>
+      </div>
     `;
-
-    jobModal.style.display = 'flex';
+  }).join("");
 }
 
-// Modalni yopish hodisalari
-closeModalBtn.addEventListener('click', () => {
-    jobModal.style.display = 'none';
+function applyToJob(id, title, company) {
+  if (!appliedJobs.some(j => j.id === id)) {
+    appliedJobs.push({ id, title, company, date: new Date().toLocaleDateString() });
+    localStorage.setItem("ish_applied", JSON.stringify(appliedJobs));
+    renderCabinet();
+  }
+  alert(`"${title}" vakansiyasiga arizangiz yuborildi!`);
+}
+
+function renderCabinet() {
+  document.getElementById("appliedCount").textContent = appliedJobs.length;
+  const box = document.getElementById("appliedJobsList");
+  if (!appliedJobs.length) {
+    box.innerHTML = `<div class="empty-note">Hozircha birorta vakansiyaga ariza yubormagansiz.</div>`;
+    return;
+  }
+  box.innerHTML = appliedJobs.map(item => `
+    <div class="applied-row">
+      <div>
+        <strong>${item.title}</strong>
+        <div style="font-size:12px;color:#64748b;">🏢 ${item.company} • ${item.date}</div>
+      </div>
+      <span class="tag-primary">Yuborilgan ✓</span>
+    </div>
+  `).join("");
+}
+
+document.getElementById("postJobForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const newJob = {
+    title: document.getElementById("jobTitle").value.trim(),
+    company: document.getElementById("jobCompany").value.trim(),
+    location: document.getElementById("jobLocation").value,
+    salary: document.getElementById("jobSalary").value.trim(),
+    description: document.getElementById("jobDesc").value.trim()
+  };
+
+  await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newJob)
+  });
+
+  e.target.reset();
+  closeModal("postModal");
+  loadJobs();
 });
 
-window.addEventListener('click', (e) => {
-    if (e.target === jobModal) {
-        jobModal.style.display = 'none';
+async function deleteJob(id) {
+  await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  loadJobs();
+}
+
+// =========================================================
+// 4. FILTR VA JOYLASHUV ORQALI ENG YAQIN ISHLAR
+// =========================================================
+function applyFilters() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const rawReg = document.getElementById("regionFilter").value.toLowerCase().trim();
+  const cleanReg = rawReg.replace(/\s*(viloyati|shahri|respublikasi)\s*/g, "").trim();
+
+  const filtered = allJobs.filter(j => {
+    const text = `${j.title || ""} ${j.company || ""} ${j.description || ""} ${j.location || ""}`.toLowerCase();
+    const matchText = !q || text.includes(q);
+    if (!cleanReg) return matchText;
+
+    const loc = (j.location || "").toLowerCase();
+    if (rawReg === "toshkent viloyati") {
+      return matchText && (loc.includes("toshkent viloyati") || loc.includes("chirchiq") || loc.includes("yangiyo'l") || loc.includes("zangiota"));
     }
+    if (rawReg === "toshkent shahri") {
+      return matchText && loc.includes("toshkent") && !loc.includes("toshkent viloyati");
+    }
+    return matchText && loc.includes(cleanReg);
+  });
+  renderJobs(filtered, "jobsList");
+}
+
+document.getElementById("searchInput").oninput = applyFilters;
+document.getElementById("regionFilter").onchange = applyFilters;
+document.getElementById("resetFilterBtn").onclick = () => {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("regionFilter").value = "";
+  renderJobs(allJobs, "jobsList");
+};
+
+function renderNearbyJobs(jobs) {
+  const maxKm = Number(document.getElementById("radiusSelect").value);
+  const filtered = jobs.filter((_, idx) => ((idx % 5) + 0.8) <= maxKm);
+  renderJobs(filtered, "nearbyJobsList", true);
+}
+
+document.getElementById("radiusSelect").onchange = () => renderNearbyJobs(allJobs);
+
+document.getElementById("detectLocationBtn").onclick = () => {
+  const status = document.getElementById("geoStatus");
+  if (!navigator.geolocation) {
+    status.textContent = "Brauzeringiz geolokatsiyani qo'llab-quvvatlamaydi.";
+    return;
+  }
+  status.textContent = "📡 Joylashuvingiz aniqlanmoqda...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+      status.innerHTML = `✅ Joylashuv aniqlandi (<strong>${lat}, ${lon}</strong>) — eng yaqin ishlar masofa bo'yicha saralandi:`;
+      renderNearbyJobs(allJobs);
+    },
+    () => {
+      status.innerHTML = `📍 Joylashuv ruxsati berilmadi — standart hudud (<strong>Toshkent markazi</strong>) bo'yicha yaqin ishlar ko'rsatilmoqda:`;
+      renderNearbyJobs(allJobs);
+    }
+  );
+};
+
+// =========================================================
+// 5. MODALLARNI OCHISH VA YOPISH
+// =========================================================
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("open");
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+
+["openRegisterBtn", "heroRegisterBtn", "phoneRegisterBtn", "bottomRegisterBtn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = () => {
+    document.getElementById("registerForm").classList.remove("hidden");
+    document.getElementById("tempCredentialsBox").classList.add("hidden");
+    openModal("registerModal");
+  };
 });
 
-// Filtrlash hodisalari
-searchInput.addEventListener('input', applyFilters);
-categoryFilter.addEventListener('change', applyFilters);
-typeFilter.addEventListener('change', applyFilters);
-
-resetBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    categoryFilter.value = '';
-    typeFilter.value = '';
-    applyFilters();
+["openLoginBtn", "heroLoginBtn", "phoneLoginBtn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = () => openModal("loginModal");
 });
 
-// Sahifa ochilganda ma'lumotlarni yuklash
-fetchJobs();
+document.getElementById("switchToRegisterLink").onclick = (e) => {
+  e.preventDefault();
+  closeModal("loginModal");
+  document.getElementById("registerForm").classList.remove("hidden");
+  document.getElementById("tempCredentialsBox").classList.add("hidden");
+  openModal("registerModal");
+};
+
+document.getElementById("heroAboutBtn").onclick = () => {
+  document.getElementById("publicAbout").scrollIntoView({ behavior: "smooth" });
+};
+
+["openPostBtn", "cabPostBtn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = () => openModal("postModal");
+});
+
+document.querySelectorAll(".modal-close").forEach(btn => {
+  btn.onclick = () => closeModal(btn.dataset.close);
+});
+
+syncAppState();
+

@@ -92,6 +92,106 @@ app.delete('/api/jobs/:id', (req, res) => {
   res.json({ message: "E'lon muvaffaqiyatli o'chirildi" });
 });
 
+
+// --- GMAIL VA PAROL BOSHQARUVI ---
+const fs = require("fs");
+const path = require("path");
+const dns = require("dns");
+const USERS_FILE = path.join(__dirname, "users.json");
+
+function readUsers() {
+  if (!fs.existsSync(USERS_FILE)) return {};
+  try { return JSON.parse(fs.readFileSync(USERS_FILE, "utf8")); } catch { return {}; }
+}
+function saveUsers(users) {
+  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), "utf8");
+}
+
+app.post("/api/auth/login", (req, res) => {
+  const email = (req.body.email || "").trim().toLowerCase();
+  const password = (req.body.password || "").trim();
+
+  if (!email.endsWith("@gmail.com") || email.length < 11) {
+    return res.status(400).json({ ok: false, message: "Faqat haqiqiy @gmail.com manzilini kiriting!" });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ ok: false, message: "Parol kamida 6 ta belgidan iborat bo'lishi kerak!" });
+  }
+
+  dns.resolveMx("gmail.com", (err) => {
+    if (err) return res.status(500).json({ ok: false, message: "Gmail serveri bilan aloqa yo'q." });
+
+    const users = readUsers();
+    if (users[email]) {
+      if (users[email].password !== password) {
+        return res.status(401).json({ ok: false, message: "Ushbu Gmail uchun parol noto'g'ri! O'zingizning parolingizni kiriting." });
+      }
+      return res.json({ ok: true, email, isNew: false });
+    } else {
+      users[email] = { password, createdAt: new Date().toISOString(),
+    expiresAt: Date.now() + 30 * 60 * 1000 };
+      saveUsers(users);
+      return res.json({ ok: true, email, isNew: true });
+    }
+  });
+});
+
+// --- RO'YXATDAN O'TISH VA VAQTINCHALIK LOGIN/PAROL ---
+const REG_FILE = require("path").join(__dirname, "registered_users.json");
+function readRegUsers() {
+  const fs = require("fs");
+  if (!fs.existsSync(REG_FILE)) return [];
+  try { return JSON.parse(fs.readFileSync(REG_FILE, "utf8")); } catch { return []; }
+}
+function saveRegUsers(list) {
+  require("fs").writeFileSync(REG_FILE, JSON.stringify(list, null, 2), "utf8");
+}
+
+app.post("/api/auth/register", (req, res) => {
+  const { firstName, lastName, phone, email } = req.body || {};
+  if (!firstName || !lastName || !phone || !email) {
+    return res.status(400).json({ ok: false, message: "Barcha maydonlarni to'ldiring!" });
+  }
+  const cleanName = firstName.trim().toLowerCase().replace(/[^a-z0-9]/g, "") || "user";
+  const randNum = Math.floor(1000 + Math.random() * 9000);
+  const tempLogin = `${cleanName}_${randNum}`;
+  const tempPassword = "TMP" + Math.random().toString(36).substring(2, 7).toUpperCase() + Math.floor(10 + Math.random() * 89);
+
+  const list = readRegUsers();
+  list.push({
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    phone: phone.trim(),
+    email: email.trim().toLowerCase(),
+    login: tempLogin,
+    password: tempPassword,
+    createdAt: new Date().toISOString(),
+    expiresAt: Date.now() + 30 * 60 * 1000
+  });
+  saveRegUsers(list);
+
+  res.json({
+    ok: true,
+    login: tempLogin,
+    password: tempPassword,
+    fullName: `${firstName.trim()} ${lastName.trim()}`,
+    notice: "DIQQAT! Ushbu login va parol VAQTINCHALIK berildi. Tizimga kirish uchun ularni hoziroq nusxalab oling!"
+  });
+});
+
+app.post("/api/auth/temp-login", (req, res) => {
+  const login = (req.body.login || "").trim();
+  const password = (req.body.password || "").trim();
+  const list = readRegUsers();
+  const found = list.find(u => u.login === login && u.password === password);
+  if (!found) {
+    return res.status(401).json({ ok: false, message: "Vaqtinchalik login yoki parol noto'g'ri!" });
+  }
+  if (found.expiresAt && Date.now() > found.expiresAt) { return res.status(401).json({ ok: false, message: "Vaqtinchalik parolning 30 daqiqalik muddati tugagan! Qaytadan ro'yxatdan o'ting." }); }`r`n  res.json({ ok: true, user: found });
+});
 app.listen(PORT, () => {
   console.log(`Server ishga tushdi: http://localhost:${PORT}`);
 });
+
+
+

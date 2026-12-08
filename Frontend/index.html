@@ -1,104 +1,396 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ish E'lonlari — O'zbekiston</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IshElonlari — O'zbekiston bo'ylab vakansiyalar platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <!-- Yuqori qism (Hero Header) -->
-    <header class="hero-header">
-        <div class="header-content">
-            <h1>Ish E'lonlari</h1>
-            <p>O'zbekistonning yetakchi kompaniyalaridagi eng so'nggi bo'sh ish o'rinlari</p>
+  <!-- =========================================================
+       1. KIRISHDAN OLDINGI HOLAT (PUBLIC LANDING - VAKANSIYALAR YOPIQ)
+       ========================================================= -->
+  <div id="publicLanding">
+    <header class="header">
+      <div class="container header-top">
+        <a href="#" class="logo">
+          <span class="logo-text">IshElonlari</span>
+        </a>
+        <div class="header-actions">
+          <span class="lang-badge">UZ / RU</span>
+          <button type="button" class="btn btn-primary" id="openRegisterBtn">📝 Ro'yxatdan o'tish</button>
+          <button type="button" class="btn btn-dark" id="openLoginBtn">➔ Войти</button>
         </div>
+      </div>
     </header>
 
-    <main class="main-wrapper">
-        <!-- Qidiruv va Filtrlash paneli -->
-        <section class="filter-bar">
-            <input type="text" id="searchInput" placeholder="Lavozim, kompaniya yoki manzil bo'yicha qidirish...">
-            
-            <select id="categoryFilter">
-                <option value="">Barcha sohalar</option>
-                <option value="IT va Dasturlash">IT va Dasturlash</option>
-                <option value="Marketing va SMM">Marketing va SMM</option>
-                <option value="Moliya va Buxgalteriya">Moliya va Buxgalteriya</option>
-                <option value="Sotuv va Menejment">Sotuv va Menejment</option>
-                <option value="Ta'lim va Fan">Ta'lim va Fan</option>
-            </select>
-
-            <select id="typeFilter">
-                <option value="">Barcha ish turlari</option>
-                <option value="To'liq stavka">To'liq stavka</option>
-                <option value="Masofaviy (Remote)">Masofaviy (Remote)</option>
-                <option value="Yarim stavka">Yarim stavka</option>
-                <option value="Amaliyot (Intern)">Amaliyot (Intern)</option>
-            </select>
-
-            <button id="resetBtn" class="btn-reset">Tozalash</button>
-        </section>
-
-        <!-- Natijalar hisoblagichi -->
-        <div class="results-counter">
-            Ko'rsatilmoqda: <strong id="visibleCount">0</strong> ta vakansiya (jami: <strong id="totalCount">0</strong> ta)
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="pill-primary">🔒 Yopiq va tasdiqlangan vakansiyalar bazasi</span>
+          <h1>O'zbekiston bo'ylab vakansiyalar — bir joyda</h1>
+          <p>Barcha 14 ta hududdagi doimiy ish o'rinlari, joylashuvingizga yaqin tezkor yumushlar va to'g'ridan-to'g'ri ish beruvchilar bazasi. Vakansiyalarni ko'rish uchun avval ro'yxatdan o'tib vaqtinchalik login-parol oling.</p>
+          <div class="hero-btns">
+            <button type="button" class="btn btn-primary btn-lg" id="heroRegisterBtn">📝 Ro'yxatdan o'tish</button>
+            <button type="button" class="btn btn-dark btn-lg" id="heroLoginBtn">➔ Войти</button>
+            <button type="button" class="btn btn-outline btn-lg" id="heroAboutBtn">Biz haqimizda</button>
+          </div>
+          <div class="lock-notice">
+            ℹ️ Ro'yxatdan o'tganingizdan so'ng sizga saytga kirish uchun <strong>vaqtinchalik login va parol</strong> beriladi.
+          </div>
         </div>
 
-        <!-- 4 ustunli Vakansiyalar kartochkalari tarmog'i -->
-        <section id="jobsGrid" class="jobs-grid">
-            <!-- JS orqali kartochkalar shu yerga chiziladi -->
-        </section>
+        <div class="hero-phone">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-header">
+              <span>🇺🇿 UZ</span>
+              <strong>IshElonlari</strong>
+              <span>🔒</span>
+            </div>
+            <div class="phone-locked-box">
+              <div class="lock-circle">🔒</div>
+              <h4>Vakansiyalar yopiq</h4>
+              <p>O'zbekiston bo'ylab faol ish o'rinlarini ochish uchun ro'yxatdan o'ting va vaqtinchalik parol bilan kiring.</p>
+              <button type="button" class="btn btn-primary btn-full" id="phoneRegisterBtn">Ro'yxatdan o'tish</button>
+              <button type="button" class="btn btn-dark btn-full" id="phoneLoginBtn" style="margin-top:8px;">Войти</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <!-- Pastki qismda: Yangi e'lon qo'shish formasi -->
-        <section class="add-job-section">
-            <h2>Yangi e'lon qo'shish</h2>
-            <form id="addJobForm" class="add-job-form">
-                <div class="form-grid">
-                    <input type="text" id="title" placeholder="Lavozim nomi (masalan: Frontend Dasturchi)" required>
-                    
-                    <select id="category" required>
-                        <option value="" disabled selected>Sohani tanlang</option>
-                        <option value="IT va Dasturlash">IT va Dasturlash</option>
-                        <option value="Marketing va SMM">Marketing va SMM</option>
-                        <option value="Moliya va Buxgalteriya">Moliya va Buxgalteriya</option>
-                        <option value="Sotuv va Menejment">Sotuv va Menejment</option>
-                        <option value="Ta'lim va Fan">Ta'lim va Fan</option>
-                    </select>
+    <section class="stats-strip">
+      <div class="container stats-grid">
+        <div class="stat-item"><span>🏢</span> <strong>14 hudud</strong> barcha viloyatlar bazasi</div>
+        <div class="stat-item"><span>📍</span> <strong>GPS</strong> eng yaqin ishlarni topish</div>
+        <div class="stat-item"><span>⚡</span> <strong>0%</strong> vositachilik haqi</div>
+      </div>
+    </section>
 
-                    <input type="text" id="city" placeholder="Shahar / Tuman (masalan: Toshkent, Chilonzor)" required>
-                    <input type="text" id="salary" placeholder="Maosh (masalan: $800 / oyiga yoki 8 000 000 so'm)" required>
+    <section class="employer-cta" id="publicAbout">
+      <div class="container cta-box">
+        <h2>Platforma qanday ishlaydi?</h2>
+        <p>Ism, familiya, telefon raqam va email orqali ro'yxatdan o'ting — tizim sizga vaqtinchalik login va parol taqdim etadi.</p>
+        <div class="cta-metrics">
+          <div class="metric-card"><strong class="text-primary">1-qadam</strong><span>Ro'yxatdan o'tish</span></div>
+          <div class="metric-card"><strong class="text-primary">2-qadam</strong><span>Vaqtinchalik parol olish</span></div>
+          <div class="metric-card"><strong class="text-primary">3-qadam</strong><span>Войти orqali kirish</span></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" id="bottomRegisterBtn">📝 Hoziroq ro'yxatdan o'tish</button>
+      </div>
+    </section>
+  </div>
 
-                    <select id="work_type" required>
-                        <option value="" disabled selected>Ish turini tanlang</option>
-                        <option value="To'liq stavka">To'liq stavka</option>
-                        <option value="Masofaviy (Remote)">Masofaviy (Remote)</option>
-                        <option value="Yarim stavka">Yarim stavka</option>
-                        <option value="Amaliyot (Intern)">Amaliyot (Intern)</option>
-                    </select>
+  <!-- =========================================================
+       2. KIRISHDAN KEYINGI HOLAT (ICHKI PLATFORMA + 3 CHIZIQCHA MENYU)
+       ========================================================= -->
+  <div id="privateApp" class="hidden">
+    <header class="app-header">
+      <div class="container app-nav">
+        <div class="nav-left">
+          <button type="button" class="hamburger-btn" id="menuToggleBtn" title="Menyu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <span class="app-logo">IshElonlari <small>Workspace</small></span>
+        </div>
 
-                    <input type="text" id="company" placeholder="Kompaniya nomi (masalan: TechCorp MCHJ)" required>
-                    <input type="tel" id="phone" placeholder="Telefon (+998901234567)" required>
-                    <input type="text" id="experience" placeholder="Talab etiladigan tajriba (masalan: 1-3 yil)" required>
-                    <input type="url" id="image_url" placeholder="Ofis yoki kompaniya rasmi havolasi (ixtiyoriy)">
-                </div>
+        <div class="nav-center-links">
+          <button type="button" class="nav-link active" data-view="jobsView">📋 E'lonlar</button>
+          <button type="button" class="nav-link" data-view="nearbyView">📍 Eng yaqin ishlar</button>
+          <button type="button" class="nav-link" data-view="cabinetView">👤 Shaxsiy kabinet</button>
+          <button type="button" class="nav-link" data-view="aboutView">ℹ️ Biz haqimizda</button>
+        </div>
 
-                <textarea id="description" rows="2" placeholder="Qisqacha talablar va sharoitlar..." required></textarea>
-                
-                <button type="submit" class="btn-submit">E'lonni joylash</button>
-            </form>
-        </section>
+        <div class="nav-right">
+          <button type="button" class="btn btn-primary btn-sm" id="openPostBtn">+ E'lon berish</button>
+          <div class="user-badge" id="userEmailDisplay">Foydalanuvchi</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3 CHIZIQCHA ORTIDAGI DRAWER MENYU -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="side-drawer" id="sideDrawer">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-title">Asosiy menyu</div>
+          <div class="drawer-email" id="drawerEmail">user@gmail.com</div>
+        </div>
+        <button type="button" class="drawer-close" id="drawerCloseBtn">✕</button>
+      </div>
+
+      <nav class="drawer-menu">
+        <button type="button" class="drawer-item active" data-view="jobsView">
+          <span>📋</span>
+          <div>
+            <strong>E'lonlar</strong>
+            <small>Barcha 14 viloyat vakansiyalari</small>
+          </div>
+        </button>
+
+        <button type="button" class="drawer-item" data-view="nearbyView">
+          <span>📍</span>
+          <div>
+            <strong>Eng yaqin ish joyi</strong>
+            <small>Joylashuv (GPS) orqali qidirish</small>
+          </div>
+        </button>
+
+        <button type="button" class="drawer-item" data-view="cabinetView">
+          <span>👤</span>
+          <div>
+            <strong>Shaxsiy kabinet</strong>
+            <small>Profil, telefon, email va arizalar</small>
+          </div>
+        </button>
+
+        <button type="button" class="drawer-item" data-view="aboutView">
+          <span>ℹ️</span>
+          <div>
+            <strong>Biz haqimizda</strong>
+            <small>Loyiha va aloqa ma'lumotlari</small>
+          </div>
+        </button>
+      </nav>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-danger btn-full" id="logoutBtn">🚪 Tizimdan chiqish</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="container app-main">
+      <!-- VIEW 1: BARCHA E'LONLAR -->
+      <section id="jobsView" class="view-section">
+        <div class="workspace-banner">
+          <div>
+            <h2>Barcha vakansiyalar</h2>
+            <p>O'zingizga mos kasb va hududni tanlab to'g'ridan-to'g'ri bog'laning</p>
+          </div>
+          <div class="count-box">Jami: <strong id="totalCountBadge">0</strong> ta e'lon</div>
+        </div>
+
+        <div class="filter-panel">
+          <input type="text" id="searchInput" class="input-field" placeholder="🔍 Lavozim, kompaniya yoki kalit so'z..." />
+          <select id="regionFilter" class="input-field">
+            <option value="">📍 Barcha hududlar (O'zbekiston)</option>
+            <option value="Toshkent shahri">Toshkent shahri</option>
+            <option value="Toshkent viloyati">Toshkent viloyati</option>
+            <option value="Andijon">Andijon viloyati</option>
+            <option value="Buxoro">Buxoro viloyati</option>
+            <option value="Farg'ona">Farg'ona viloyati</option>
+            <option value="Jizzax">Jizzax viloyati</option>
+            <option value="Xorazm">Xorazm viloyati</option>
+            <option value="Namangan">Namangan viloyati</option>
+            <option value="Navoiy">Navoiy viloyati</option>
+            <option value="Qashqadaryo">Qashqadaryo viloyati</option>
+            <option value="Qoraqalpog'iston">Qoraqalpog'iston Respublikasi</option>
+            <option value="Samarqand">Samarqand viloyati</option>
+            <option value="Sirdaryo">Sirdaryo viloyati</option>
+            <option value="Surxondaryo">Surxondaryo viloyati</option>
+          </select>
+          <button type="button" class="btn btn-outline" id="resetFilterBtn">Tozalash</button>
+        </div>
+
+        <div id="jobsList" class="jobs-grid"></div>
+      </section>
+
+      <!-- VIEW 2: JOYLASHUV ORQALI ENG YAQIN ISH JOYI -->
+      <section id="nearbyView" class="view-section hidden">
+        <div class="geo-card">
+          <div class="geo-top">
+            <div>
+              <span class="pill-primary">📡 Geolokatsiya xizmati</span>
+              <h2>Joylashuvingizga eng yaqin ish o'rinlari</h2>
+              <p>Hozirgi turgan joyingizni aniqlang va atrofingizdagi eng yaqin vakansiyalarni masofa bo'yicha saralang.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="detectLocationBtn">📍 Joylashuvimni aniqlash</button>
+          </div>
+          <div class="geo-status-bar" id="geoStatus">
+            Joylashuv hali aniqlanmagan. Yuqoridagi tugmani bosing.
+          </div>
+          <div class="geo-controls">
+            <label>Qidiruv radiusi:</label>
+            <select id="radiusSelect" class="input-field">
+              <option value="3">3 km atrofida</option>
+              <option value="5" selected>5 km atrofida</option>
+              <option value="15">15 km atrofida</option>
+              <option value="50">Butun shahar bo'ylab</option>
+            </select>
+          </div>
+        </div>
+        <div id="nearbyJobsList" class="jobs-grid"></div>
+      </section>
+
+      <!-- VIEW 3: SHAXSIY KABINET -->
+      <section id="cabinetView" class="view-section hidden">
+        <div class="cabinet-grid">
+          <div class="profile-card">
+            <div class="avatar-circle" id="avatarLetter">U</div>
+            <h3 id="cabFullName">Foydalanuvchi</h3>
+            <p id="cabEmail" style="font-size:13px;color:#64748b;margin-top:4px;">email@gmail.com</p>
+            <p id="cabPhone" style="font-size:13px;color:#64748b;margin-top:2px;">+998</p>
+            <span class="status-active">● Vaqtinchalik sessiya faol</span>
+            <div class="cab-stats">
+              <div><strong id="appliedCount">0</strong><span>Yuborilgan arizalar</span></div>
+              <div><strong id="myPostsCount">0</strong><span>Bazadagi e'lonlar</span></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="cabPostBtn">+ Yangi e'lon joylash</button>
+          </div>
+
+          <div class="cabinet-details">
+            <div class="panel-box">
+              <h3>📩 Yuborilgan arizalarim</h3>
+              <div id="appliedJobsList" class="empty-note">Hozircha birorta vakansiyaga ariza yubormagansiz.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BIZ HAQIMIZDA -->
+      <section id="aboutView" class="view-section hidden">
+        <div class="about-card">
+          <span class="pill-primary">ℹ️ Platforma haqida</span>
+          <h2>IshElonlari — Zamonaviy bandlik ekotizimi</h2>
+          <p>Ushbu platforma O'zbekiston bo'ylab ish izlovchilar va ish beruvchilarni vositachilarsiz, tezkor va xavfsiz bog'lash uchun yaratilgan.</p>
+          <div class="about-features">
+            <div class="af-item">
+              <strong>🔒 Yopiq va toza baza</strong>
+              <p>Vakansiyalar faqat ro'yxatdan o'tib vaqtinchalik parol olgan foydalanuvchilarga ochiladi.</p>
+            </div>
+            <div class="af-item">
+              <strong>📍 Aqlli geolokatsiya</strong>
+              <p>Turgan joyingizga eng yaqin ish o'rinlarini bir tugma bilan toping.</p>
+            </div>
+            <div class="af-item">
+              <strong>⚡ To'g'ridan-to'g'ri aloqa</strong>
+              <p>Hech qanday komissiya va ortiqcha to'lovlarsiz ish beruvchi bilan bog'laning.</p>
+            </div>
+          </div>
+          <div class="contact-strip">
+            <span>📞 Qo'llab-quvvatlash: <strong>+998 (71) 200-00-00</strong></span>
+            <span>📧 Pochta: <strong>support@ishelonlari.uz</strong></span>
+          </div>
+        </div>
+      </section>
     </main>
+  </div>
 
-    <!-- Batafsil ma'lumot oynasi (Modal) -->
-    <div id="jobModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <div id="modalBody"></div>
+  <!-- =========================================================
+       3. MODALLAR (RO'YXATDAN O'TISH, ВОЙТИ, E'LON QO'SHISH)
+       ========================================================= -->
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="registerModal">✕</button>
+      <h3>Ro'yxatdan o'tish</h3>
+      <p class="modal-sub">Ism, familiya, telefon raqam va email kiriting — saytga kirish uchun vaqtinchalik login va parol olasiz</p>
+
+      <form id="registerForm">
+        <label>Ism</label>
+        <input type="text" id="regFirstName" placeholder="Masalan: Jasur" required />
+
+        <label>Familiya</label>
+        <input type="text" id="regLastName" placeholder="Masalan: Karimov" required />
+
+        <label>Telefon raqam</label>
+        <input type="tel" id="regPhone" placeholder="+998 90 123 45 67" required />
+
+        <label>Email manzil</label>
+        <input type="email" id="regEmail" placeholder="ismingiz@gmail.com" required />
+
+        <div id="regError" class="form-error"></div>
+        <button type="submit" class="btn btn-primary btn-full">Ro'yxatdan o'tish va vaqtinchalik parol olish</button>
+      </form>
+
+      <div id="tempCredentialsBox" class="hidden" style="margin-top:14px;">
+        <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:12px;">
+          ⚠️ <strong>ESLATMA:</strong> Ushbu login va parol <strong>VAQTINCHALIK</strong> berildi va amal qilish muddati <strong>30 daqiqa</strong>! Ularni hoziroq saqlab oling — 30 daqiqadan so'ng parol o'z kuchini yo'qotadi.
         </div>
-    </div>
 
-    <script src="app.js"></script>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;display:grid;gap:8px;font-size:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Vaqtinchalik Login:</span>
+            <strong id="generatedLogin" style="color:#1d4ed8;font-size:15px;user-select:all;"></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Vaqtinchalik Parol:</span>
+            <strong id="generatedPassword" style="color:#1d4ed8;font-size:15px;user-select:all;"></strong>
+          </div>
+        </div>
+
+        <button type="button" id="copyAndGoLoginBtn" class="btn btn-primary btn-full" style="margin-top:12px;">📋 Nusxalash va Войти oynasiga o'tish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL (ВОЙТИ) -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="loginModal">✕</button>
+      <h3>Tizimga kirish (Войти)</h3>
+      <p class="modal-sub">Ro'yxatdan o'tishda berilgan vaqtinchalik login va parolni kiriting</p>
+      <form id="loginForm">
+        <label>Vaqtinchalik Login</label>
+        <input type="text" id="loginUsername" placeholder="Masalan: jasur_4821" autocomplete="off" required />
+        <label>Vaqtinchalik Parol</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPassword" placeholder="Berilgan vaqtinchalik parol" autocomplete="new-password" required />
+          <button type="button" id="togglePass" class="eye-btn">👁</button>
+        </div>
+        <div id="loginError" class="form-error"></div>
+        <button type="submit" class="btn btn-primary btn-full">Войти</button>
+      </form>
+      <div style="margin-top:12px;text-align:center;font-size:13px;color:#64748b;">
+        Login-parolingiz yo'qmi? <a href="#" id="switchToRegisterLink" style="color:#2563eb;font-weight:600;text-decoration:none;">Ro'yxatdan o'ting</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST JOB MODAL -->
+  <div class="modal-overlay" id="postModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="postModal">✕</button>
+      <h3>Yangi vakansiya joylashtirish</h3>
+      <p class="modal-sub">Ma'lumotlar server bazasiga saqlanadi</p>
+      <form id="postJobForm">
+        <label>Lavozim nomi</label>
+        <input type="text" id="jobTitle" placeholder="Masalan: Frontend dasturchi" required />
+        <label>Kompaniya nomi</label>
+        <input type="text" id="jobCompany" placeholder="Masalan: TechnoSoft LLC" required />
+        <label>Viloyat / Hudud</label>
+        <select id="jobLocation" required style="width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:14px;background:#fff;">
+          <option value="Toshkent shahri">Toshkent shahri</option>
+          <option value="Toshkent viloyati">Toshkent viloyati</option>
+          <option value="Andijon viloyati">Andijon viloyati</option>
+          <option value="Buxoro viloyati">Buxoro viloyati</option>
+          <option value="Farg'ona viloyati">Farg'ona viloyati</option>
+          <option value="Jizzax viloyati">Jizzax viloyati</option>
+          <option value="Xorazm viloyati">Xorazm viloyati</option>
+          <option value="Namangan viloyati">Namangan viloyati</option>
+          <option value="Navoiy viloyati">Navoiy viloyati</option>
+          <option value="Qashqadaryo viloyati">Qashqadaryo viloyati</option>
+          <option value="Qoraqalpog'iston Respublikasi">Qoraqalpog'iston Respublikasi</option>
+          <option value="Samarqand viloyati">Samarqand viloyati</option>
+          <option value="Sirdaryo viloyati">Sirdaryo viloyati</option>
+          <option value="Surxondaryo viloyati">Surxondaryo viloyati</option>
+        </select>
+        <label>Maosh</label>
+        <input type="text" id="jobSalary" placeholder="6 000 000 so'm" required />
+        <label>Qisqacha tavsif</label>
+        <textarea id="jobDesc" rows="3" placeholder="Talablar va ish vaqti..."></textarea>
+        <button type="submit" class="btn btn-primary btn-full">E'lonni saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
+
