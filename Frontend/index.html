@@ -1484,8 +1484,46 @@
 })();
 </script>
 <!-- END SHIFT FILTER -->
+<!-- RADIUS COUNTER UPGRADE -->
+<script>
+(function() {
+  function updateRadiusCount() {
+    const locLabel = Array.from(document.querySelectorAll('*')).find(el =>
+      el.children.length === 0 && (el.textContent || '').includes('Joylashuv aniqlandi')
+    );
+    if (!locLabel) return;
+
+    const headerBox = locLabel.parentElement;
+    if (!headerBox) return;
+
+    let badge = document.getElementById('radiusJobCountBadge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'radiusJobCountBadge';
+      badge.style.cssText = 'margin-left:auto;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;';
+      headerBox.style.display = 'flex';
+      headerBox.style.alignItems = 'center';
+      headerBox.style.flexWrap = 'wrap';
+      headerBox.style.gap = '8px';
+      headerBox.appendChild(badge);
+    }
+
+    const container = headerBox.parentElement || document;
+    const radiusCards = Array.from(container.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
+    const kmMatches = (container.innerText || '').match(/\d+(\.\d+)?\s*km/gi) || [];
+
+    const count = radiusCards.length > 0 ? radiusCards.length : kmMatches.length;
+    badge.textContent = `Yaqin atrofda: ${count} ta e'lon`;
+  }
+
+  setInterval(updateRadiusCount, 400);
+  window.addEventListener('DOMContentLoaded', updateRadiusCount);
+})();
+</script>
+<!-- END RADIUS COUNTER -->
 </body>
 </html>
+
 
 
 
