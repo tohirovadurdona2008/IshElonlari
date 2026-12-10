@@ -1488,29 +1488,32 @@
 
 
 
+
 <!-- CLEAN RADIUS BADGE -->
 <script>
 (function() {
   function syncRadiusBadge() {
-    const radiusLabel = Array.from(document.querySelectorAll('div, p, span, label')).find(el =>
-      (el.textContent || '').includes('Qidiruv radiusi:')
-    );
     const detectBtn = Array.from(document.querySelectorAll('button')).find(b =>
       (b.textContent || '').includes('Joylashuvimni aniqlash')
     );
-    if (!radiusLabel || !detectBtn) return;
+    if (!detectBtn) return;
 
-    // "Qidiruv radiusi:" turgan bo'limning o'zini topish (asosiy 54 ta e'lon bo'limini emas)
-    let box = radiusLabel.parentElement;
-    let count = 0;
-    while (box && box !== document.body) {
-      const cards = Array.from(box.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
-      // Agar bu blokda kartochkalar bor bo'lsa va u asosiy "Barcha vakansiyalar" ro'yxatini qamrab olmagan bo'lsa
-      if (cards.length > 0 && !(box.innerText || '').includes('Barcha vakansiyalar')) {
-        count = cards.length;
+    // 1. "Joylashuvingizga eng yaqin ish o'rinlari" bo'limining o'z konteynerini topish
+    let nearTab = detectBtn.parentElement;
+    while (nearTab && nearTab !== document.body) {
+      if ((nearTab.innerText || '').includes('Qidiruv radiusi:') && !(nearTab.innerText || '').includes('Barcha vakansiyalar')) {
         break;
       }
-      box = box.parentElement;
+      nearTab = nearTab.parentElement;
+    }
+
+    // 2. Shu bo'lim ichidagi haqiqiy ko'rinib turgan e'lonlarni sanash (offsetParent !== null)
+    let count = 0;
+    if (nearTab && nearTab !== document.body) {
+      const visibleCards = Array.from(nearTab.querySelectorAll('.clean-job-row')).filter(c =>
+        c.offsetParent !== null && c.style.display !== 'none'
+      );
+      count = visibleCards.length;
     }
 
     let badge = document.getElementById('radiusHeaderBadge');
@@ -1524,13 +1527,14 @@
     badge.innerHTML = `Jami: <strong>&nbsp;${count}&nbsp;</strong> ta e'lon`;
   }
 
-  setInterval(syncRadiusBadge, 450);
+  setInterval(syncRadiusBadge, 350);
   window.addEventListener('DOMContentLoaded', syncRadiusBadge);
 })();
 </script>
 <!-- END CLEAN RADIUS BADGE -->
 </body>
 </html>
+
 
 
 
