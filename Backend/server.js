@@ -187,11 +187,12 @@ app.post("/api/auth/temp-login", (req, res) => {
   if (!found) {
     return res.status(401).json({ ok: false, message: "Vaqtinchalik login yoki parol noto'g'ri!" });
   }
-  if (found.expiresAt && Date.now() > found.expiresAt) { return res.status(401).json({ ok: false, message: "Vaqtinchalik parolning 30 daqiqalik muddati tugagan! Qaytadan ro'yxatdan o'ting." }); }`r`n  res.json({ ok: true, user: found });
+  if (found.expiresAt && Date.now() > found.expiresAt) { return res.status(401).json({ ok: false, message: "Vaqtinchalik parolning 30 daqiqalik muddati tugagan! Qaytadan ro'yxatdan o'ting." }); } res.json({ ok: true, user: found });
 });
 app.listen(PORT, () => {
   console.log(`Server ishga tushdi: http://localhost:${PORT}`);
 });
+
 
 
 
