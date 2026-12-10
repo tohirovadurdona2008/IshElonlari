@@ -20,9 +20,9 @@
           <span class="logo-text">IshElonlari</span>
         </a>
         <div class="header-actions">
-          <span class="lang-badge">UZ / RU</span>
+          <button type="button" class="lang-badge" id="langSwitchBtn" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;padding:6px 12px;border-radius:8px;font-weight:700;">🇺🇿 UZ</button>
           <button type="button" class="btn btn-primary" id="openRegisterBtn">📝 Ro'yxatdan o'tish</button>
-          <button type="button" class="btn btn-dark" id="openLoginBtn">➔ Войти</button>
+          <button type="button" class="btn btn-dark" id="openLoginBtn">➔ Kirish</button>
         </div>
       </div>
     </header>
@@ -35,7 +35,7 @@
           <p>Barcha 14 ta hududdagi doimiy ish o'rinlari, joylashuvingizga yaqin tezkor yumushlar va to'g'ridan-to'g'ri ish beruvchilar bazasi. Vakansiyalarni ko'rish uchun avval ro'yxatdan o'tib vaqtinchalik login-parol oling.</p>
           <div class="hero-btns">
             <button type="button" class="btn btn-primary btn-lg" id="heroRegisterBtn">📝 Ro'yxatdan o'tish</button>
-            <button type="button" class="btn btn-dark btn-lg" id="heroLoginBtn">➔ Войти</button>
+            <button type="button" class="btn btn-dark btn-lg" id="heroLoginBtn">➔ Kirish</button>
             <button type="button" class="btn btn-outline btn-lg" id="heroAboutBtn">Biz haqimizda</button>
           </div>
           <div class="lock-notice">
@@ -56,7 +56,7 @@
               <h4>Vakansiyalar yopiq</h4>
               <p>O'zbekiston bo'ylab faol ish o'rinlarini ochish uchun ro'yxatdan o'ting va vaqtinchalik parol bilan kiring.</p>
               <button type="button" class="btn btn-primary btn-full" id="phoneRegisterBtn">Ro'yxatdan o'tish</button>
-              <button type="button" class="btn btn-dark btn-full" id="phoneLoginBtn" style="margin-top:8px;">Войти</button>
+              <button type="button" class="btn btn-dark btn-full" id="phoneLoginBtn" style="margin-top:8px;">Kirish</button>
             </div>
           </div>
         </div>
@@ -78,7 +78,7 @@
         <div class="cta-metrics">
           <div class="metric-card"><strong class="text-primary">1-qadam</strong><span>Ro'yxatdan o'tish</span></div>
           <div class="metric-card"><strong class="text-primary">2-qadam</strong><span>Vaqtinchalik parol olish</span></div>
-          <div class="metric-card"><strong class="text-primary">3-qadam</strong><span>Войти orqali kirish</span></div>
+          <div class="metric-card"><strong class="text-primary">3-qadam</strong><span>Kirish orqali kirish</span></div>
         </div>
         <button type="button" class="btn btn-primary btn-lg" id="bottomRegisterBtn">📝 Hoziroq ro'yxatdan o'tish</button>
       </div>
@@ -107,7 +107,7 @@
           <button type="button" class="nav-link" data-view="aboutView">ℹ️ Biz haqimizda</button>
         </div>
 
-        <div class="nav-right">
+        <div class="nav-right"><button type="button" class="btn btn-outline btn-sm" id="appLangSwitchBtn" style="font-weight:700;">🇺🇿 UZ</button>
           <button type="button" class="btn btn-primary btn-sm" id="openPostBtn">+ E'lon berish</button>
           <div class="user-badge" id="userEmailDisplay">Foydalanuvchi</div>
         </div>
@@ -334,7 +334,7 @@
   <div class="modal-overlay" id="loginModal">
     <div class="modal-card">
       <button type="button" class="modal-close" data-close="loginModal">✕</button>
-      <h3>Tizimga kirish (Войти)</h3>
+      <h3>Tizimga kirish</h3>
       <p class="modal-sub">Ro'yxatdan o'tishda berilgan vaqtinchalik login va parolni kiriting</p>
       <form id="loginForm">
         <label>Vaqtinchalik Login</label>
@@ -345,7 +345,7 @@
           <button type="button" id="togglePass" class="eye-btn">👁</button>
         </div>
         <div id="loginError" class="form-error"></div>
-        <button type="submit" class="btn btn-primary btn-full">Войти</button>
+        <button type="submit" class="btn btn-primary btn-full">Kirish</button>
       </form>
       <div style="margin-top:12px;text-align:center;font-size:13px;color:#64748b;">
         Login-parolingiz yo'qmi? <a href="#" id="switchToRegisterLink" style="color:#2563eb;font-weight:600;text-decoration:none;">Ro'yxatdan o'ting</a>
@@ -390,7 +390,8 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=105"></script>
 </body>
 </html>
+
 
