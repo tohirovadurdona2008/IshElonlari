@@ -1177,8 +1177,267 @@
       }
     } catch {}
   </script>
+<!-- CLEAN 3-COL JOB CARDS UPGRADE -->
+<style>
+  #jobsContainer, .jobs-grid, [id*="job" i][class*="grid" i], [id*="vacanc" i] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+  }
+  .clean-job-row {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 20px 24px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+    display: grid !important;
+    grid-template-columns: 1.45fr 220px 0.95fr !important;
+    gap: 24px !important;
+    align-items: center !important;
+    transition: all 0.25s ease !important;
+  }
+  .clean-job-row:hover {
+    border-color: #93c5fd !important;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.1) !important;
+    transform: translateY(-2px) !important;
+  }
+  .cjr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cjr-cat-pill {
+    display: inline-block;
+    width: fit-content;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .cjr-title {
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+  }
+  .cjr-location {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .cjr-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #64748b;
+    margin: 2px 0 0 0;
+  }
+  .cjr-mid {
+    width: 100%;
+    height: 145px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    background: #f1f5f9;
+  }
+  .cjr-mid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cjr-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    border-left: 1px solid #f1f5f9;
+    padding-left: 20px;
+  }
+  .cjr-salary {
+    font-size: 19px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #eff6ff;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 1px solid #dbeafe;
+    text-align: right;
+  }
+  .cjr-shift {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .cjr-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .cjr-actions button:first-child {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    cursor: pointer;
+  }
+  .cjr-actions button:last-child:not(:first-child) {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+    border-radius: 10px !important;
+    padding: 8px 12px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    .clean-job-row { grid-template-columns: 1fr !important; gap: 16px !important; }
+    .cjr-mid { height: 180px; }
+    .cjr-right {
+      align-items: flex-start;
+      border-left: none;
+      border-top: 1px solid #f1f5f9;
+      padding-left: 0;
+      padding-top: 14px;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  const jobThemes = [
+    { cat: 'Logistika & Ombor', keys: ['ombor', 'logistika', 'kuryer', 'yuk', 'yetkazib'], shift: '🕒 Kunduzgi smena (09:00 - 18:00)', img: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Moliya & Buxgalteriya', keys: ['buxgalter', 'moliya', 'hisobchi', 'kassir', 'bank', 'audit'], shift: '🕒 5/2 ish jadvali (09:00 - 18:00)', img: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Ta\'lim & Murabbiylik', keys: ['o\'qituvchi', 'oqituvchi', 'ustoz', 'murabbiy', 'repetitor', 'tarbiyachi', 'ingliz', 'rus tili', 'matematika'], shift: '🕒 Dars jadvali asosida (1-2 smena)', img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Savdo & Marketing', keys: ['sotuvchi', 'savdo', 'menejer', 'marketolog', 'operator', 'call', 'smm'], shift: '🕒 Smenali grafik (6/1)', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Tibbiyot & Farmatsevtika', keys: ['shifokor', 'vrach', 'hamshira', 'farmatsevt', 'stomatolog', 'tibbiyot', 'aptek', 'dorixona'], shift: '🕒 Navbatchilik / Kunduzgi smena', img: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Transport & Haydovchilik', keys: ['haydovchi', 'shafyor', 'avto', 'taksi', 'ekspeditor'], shift: '🕒 Erkin / Kunduzgi smena', img: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Ovqatlanish & Servis', keys: ['oshpaz', 'ofitsiant', 'barista', 'novvoy', 'qandolatchi', 'kafe', 'restoran'], shift: '🕒 2/2 smenali ish tartibi', img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Qurilish & Muhandislik', keys: ['quruvchi', 'muhandis', 'injener', 'elektrik', 'payvandchi', 'usta', 'santexnik', 'mexanik'], shift: '🕒 To\'liq kun (08:00 - 17:00)', img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Dizayn & Kreativ', keys: ['dizayner', 'ui/ux', 'ux', 'ui', 'figma', 'grafik', 'montaj', 'foto', 'video', 'arxitektor'], shift: '🕒 Ofis yoki Masofaviy (5/2)', img: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Ishlab chiqarish & Tekstil', keys: ['tikuvchi', 'bichuvchi', 'chevar', 'tekstil'], shift: '🕒 Kunduzgi smena (08:30 - 17:30)', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Frontend & Web Dasturlash', keys: ['frontend', 'react', 'vue', 'angular', 'html', 'css', 'javascript', 'typescript', 'web', 'veb'], shift: '🕒 Gibrid / Masofaviy (5/2)', img: 'https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Backend & Server Dasturlash', keys: ['backend', 'node', 'python', 'django', 'java', 'spring', 'php', 'laravel', 'c#', '.net', 'go', 'sql', 'api'], shift: '🕒 Gibrid / To\'liq stavka (5/2)', img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'Mobil Ilovalar (iOS / Android)', keys: ['mobile', 'mobil', 'android', 'ios', 'flutter', 'react native', 'swift', 'kotlin'], shift: '🕒 Moslashuvchan grafik (5/2)', img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=700&q=80' },
+    { cat: 'IT, DevOps & Kiberxavfsizlik', keys: ['dasturchi', 'developer', 'devops', 'qa', 'tester', 'kiber', 'security', 'data', 'ai', 'it ', 'admin'], shift: '🕒 Gibrid / To\'liq stavka (5/2)', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80' }
+  ];
+
+  function getTheme(text) {
+    const lower = text.toLowerCase();
+    for (const t of jobThemes) {
+      if (t.keys.some(k => lower.includes(k))) return t;
+    }
+    return { cat: 'Boshqaruv & Xizmatlar', shift: '🕒 To\'liq ish kuni (09:00 - 18:00)', img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80' };
+  }
+
+  function formatCleanCards() {
+    const allCards = Array.from(document.querySelectorAll('div')).filter(el => {
+      const txt = el.innerText || '';
+      return (txt.includes("so'm") || txt.includes("$")) && el.querySelector('button') && !el.className.startsWith('cjr-');
+    });
+
+    const leafCards = allCards.filter(card => !allCards.some(other => other !== card && card.contains(other)));
+
+    leafCards.forEach(card => {
+      if (card.dataset.cleanDone) return;
+      card.dataset.cleanDone = 'true';
+
+      const fullText = card.innerText || '';
+      const theme = getTheme(fullText);
+
+      const lines = fullText.split('\n').map(l => l.trim()).filter(l =>
+        l && l !== 'Faol' && l !== 'Ariza yuborish' && l !== "O'chirish" && l !== 'Vakansiya'
+      );
+
+      // Haqiqiy vakansiya nomini birinchi satrdan yoki sarlavha elementidan aniq olish
+      const titleEl = card.querySelector('h1, h2, h3, h4, strong, b, [class*="title" i]');
+      let titleText = titleEl ? titleEl.textContent.trim() : '';
+      if (!titleText || titleText === 'Faol' || titleText === 'Vakansiya') {
+        titleText = lines.find(l => (!l.includes("so'm") && !l.includes("$")) && !l.includes('📍') && !l.includes('🏢')) || lines[0] || theme.cat;
+      }
+
+      let salaryText = '';
+      let locationText = '';
+      let descText = '';
+      let shiftText = theme.shift;
+
+      lines.forEach(line => {
+        if (line === titleText) return;
+        if ((line.includes("so'm") || line.includes("$")) && !salaryText) {
+          salaryText = line;
+        } else if ((line.includes('📍') || line.includes('🏢') || line.includes('viloyati') || line.includes('shahri') || line.includes('tumani')) && !locationText) {
+          locationText = line;
+        } else if (line.toLowerCase().includes('smena') || line.toLowerCase().includes('stavka') || line.toLowerCase().includes('grafik')) {
+          shiftText = '🕒 ' + line;
+        } else if (!descText && line.length > 8) {
+          descText = line;
+        }
+      });
+
+      const buttons = Array.from(card.querySelectorAll('button'));
+
+      card.innerHTML = '';
+      card.className = 'clean-job-row';
+
+      // 1-ustun: Yo'nalish + Haqiqiy Vakansiya nomi -> Manzili -> Nima ish qilinishi
+      const left = document.createElement('div');
+      left.className = 'cjr-left';
+      left.innerHTML = `
+        <span class="cjr-cat-pill">${theme.cat}</span>
+        <h3 class="cjr-title">${titleText}</h3>
+        <div class="cjr-location">${locationText || '📍 O\'zbekiston'}</div>
+        <p class="cjr-desc">${descText || 'Vakansiya bo\'yicha belgilangan vazifalarni bajarish.'}</p>
+      `;
+
+      // 2-ustun: Kasbga mos rasm
+      const mid = document.createElement('div');
+      mid.className = 'cjr-mid';
+      mid.innerHTML = `<img src="${theme.img}" alt="${titleText}" loading="lazy">`;
+
+      // 3-ustun: Maoshi + Smenasi + Tugmalar
+      const right = document.createElement('div');
+      right.className = 'cjr-right';
+      right.innerHTML = `
+        <div class="cjr-salary">${salaryText || 'Kelishilgan holda'}</div>
+        <div class="cjr-shift">${shiftText}</div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'cjr-actions';
+      buttons.forEach(btn => actions.appendChild(btn));
+      right.appendChild(actions);
+
+      card.appendChild(left);
+      card.appendChild(mid);
+      card.appendChild(right);
+    });
+  }
+
+  setInterval(formatCleanCards, 400);
+  window.addEventListener('DOMContentLoaded', formatCleanCards);
+})();
+</script>
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 
 
