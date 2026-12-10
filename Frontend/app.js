@@ -1,6 +1,6 @@
 ﻿const API_URL = "http://localhost:5000/api/jobs";
 let allJobs = [];
-let currentUser = null;
+let currentUser = (() => { try { const u = JSON.parse(localStorage.getItem("ish_active_user")); return (u && (!u.expiresAt || Date.now() < u.expiresAt)) ? u : null; } catch { return null; } })();
 let appliedJobs = JSON.parse(localStorage.getItem("ish_applied") || "[]");
 let currentLang = "uz";
 let lastGeneratedCreds = null;
@@ -19,21 +19,22 @@ function syncAppState() {
   const privateApp = document.getElementById("privateApp");
 
   if (currentUser && currentUser.login) {
-    publicLanding.classList.add("hidden");
-    privateApp.classList.remove("hidden");
+    if (publicLanding) { publicLanding.classList.add("hidden"); publicLanding.style.display = "none"; }
+    if (privateApp) { privateApp.classList.remove("hidden"); privateApp.style.display = "block"; }
 
-    document.getElementById("userEmailDisplay").textContent = `${currentUser.firstName} (${currentUser.login})`;
-    document.getElementById("drawerEmail").textContent = `${currentUser.email} • ${currentUser.phone}`;
-    document.getElementById("cabFullName").textContent = `${currentUser.firstName} ${currentUser.lastName}`;
-    document.getElementById("cabEmail").textContent = `📧 ${currentUser.email}`;
-    document.getElementById("cabPhone").textContent = `📞 ${currentUser.phone}`;
-    document.getElementById("avatarLetter").textContent = (currentUser.firstName || "U")[0].toUpperCase();
+    const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    safeSet("userEmailDisplay", `${currentUser.firstName || "User"} (${currentUser.login})`);
+    safeSet("drawerEmail", `${currentUser.email || ""} • ${currentUser.phone || ""}`);
+    safeSet("cabFullName", `${currentUser.firstName || ""} ${currentUser.lastName || ""}`);
+    safeSet("cabEmail", `📧 ${currentUser.email || ""}`);
+    safeSet("cabPhone", `📞 ${currentUser.phone || ""}`);
+    safeSet("avatarLetter", (currentUser.firstName || "U")[0].toUpperCase());
 
-    loadJobs();
-    renderCabinet();
+    if (typeof loadJobs === "function") loadJobs();
+    if (typeof renderCabinet === "function") renderCabinet();
   } else {
-    publicLanding.classList.remove("hidden");
-    privateApp.classList.add("hidden");
+    if (publicLanding) { publicLanding.classList.remove("hidden"); publicLanding.style.display = ""; }
+    if (privateApp) { privateApp.classList.add("hidden"); privateApp.style.display = "none"; }
   }
 }
 
@@ -151,7 +152,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   }
 
   errBox.textContent = "";
-  currentUser = matchedUser;
+  currentUser = matchedUser; localStorage.setItem("ish_active_user", JSON.stringify(matchedUser));
   document.getElementById("loginForm").reset();
   closeModal("loginModal");
   syncAppState();
@@ -162,7 +163,7 @@ document.getElementById("togglePass").onclick = () => {
   inp.type = inp.type === "password" ? "text" : "password";
 };
 
-document.getElementById("logoutBtn").onclick = () => {
+document.getElementById("logoutBtn").onclick = () => { localStorage.removeItem("ish_active_user");
   currentUser = null;
   closeDrawer();
   syncAppState();
@@ -877,7 +878,7 @@ syncAppState();
     }
 
     if (errBox) errBox.textContent = "";
-    currentUser = matchedUser;
+    currentUser = matchedUser; localStorage.setItem("ish_active_user", JSON.stringify(matchedUser));
     if (loginForm) loginForm.reset();
     closeModal("loginModal");
 
@@ -892,3 +893,4 @@ syncAppState();
   if (loginForm) loginForm.onsubmit = handleLoginProcess;
   if (submitBtn) submitBtn.onclick = handleLoginProcess;
 })();
+
