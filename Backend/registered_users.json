@@ -119,5 +119,16 @@
     "password": "TMPY2LCW93",
     "createdAt": "2026-12-10T18:28:42.202Z",
     "expiresAt": 1796929122202
+  },
+  {
+    "id": "1796927472449",
+    "firstName": "Durdona",
+    "lastName": "Tohirova",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_6890",
+    "password": "TMP6DBAW81",
+    "createdAt": "2026-12-10T18:31:12.449Z",
+    "expiresAt": 1796929272449
   }
 ]
