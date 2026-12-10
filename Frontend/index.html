@@ -1487,36 +1487,30 @@
 
 
 
+
 <!-- CLEAN RADIUS BADGE -->
 <script>
 (function() {
   function syncRadiusBadge() {
-    const locEl = Array.from(document.querySelectorAll('div, p, span, label')).find(el =>
-      (el.textContent || '').includes('Joylashuv aniqlandi')
+    const radiusLabel = Array.from(document.querySelectorAll('div, p, span, label')).find(el =>
+      (el.textContent || '').includes('Qidiruv radiusi:')
     );
-    if (!locEl) return;
-
     const detectBtn = Array.from(document.querySelectorAll('button')).find(b =>
       (b.textContent || '').includes('Joylashuvimni aniqlash')
     );
-    if (!detectBtn) return;
+    if (!radiusLabel || !detectBtn) return;
 
-    // Faqat geolokatsiya bo'limining o'z konteynerini topish (butun sahifani emas)
-    let nearSection = locEl.parentElement;
-    while (nearSection && nearSection !== document.body) {
-      if (nearSection.contains(detectBtn) && nearSection.querySelector('.clean-job-row')) {
+    // "Qidiruv radiusi:" turgan bo'limning o'zini topish (asosiy 54 ta e'lon bo'limini emas)
+    let box = radiusLabel.parentElement;
+    let count = 0;
+    while (box && box !== document.body) {
+      const cards = Array.from(box.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
+      // Agar bu blokda kartochkalar bor bo'lsa va u asosiy "Barcha vakansiyalar" ro'yxatini qamrab olmagan bo'lsa
+      if (cards.length > 0 && !(box.innerText || '').includes('Barcha vakansiyalar')) {
+        count = cards.length;
         break;
       }
-      nearSection = nearSection.parentElement;
-    }
-
-    let count = 0;
-    if (nearSection && nearSection !== document.body) {
-      // Faqat "km" masofasi ko'rsatilgan yaqin atrofdagi e'lonlarni sanash
-      const nearCards = Array.from(nearSection.querySelectorAll('.clean-job-row')).filter(c =>
-        c.style.display !== 'none' && /\d+(\.\d+)?\s*km\b/i.test(c.innerText || '')
-      );
-      count = nearCards.length;
+      box = box.parentElement;
     }
 
     let badge = document.getElementById('radiusHeaderBadge');
@@ -1537,6 +1531,7 @@
 <!-- END CLEAN RADIUS BADGE -->
 </body>
 </html>
+
 
 
 
