@@ -800,8 +800,8 @@ syncAppState();
           closeModal("registerModal");
           if (regForm) { regForm.reset(); regForm.classList.remove("hidden"); }
           credBox.classList.add("hidden");
-          const lu = document.getElementById("loginUsername");
-          const lp = document.getElementById("loginPassword");
+          const lInputs = Array.from(document.querySelectorAll("#loginModal input")); const lu = document.getElementById("loginUsername") || lInputs[0];
+          const lp = document.getElementById("loginPassword") || lInputs[1];
           if (lu) lu.value = tempLogin;
           if (lp) lp.value = tempPassword;
           openModal("loginModal");
@@ -816,4 +816,79 @@ syncAppState();
 
   if (regForm) regForm.onsubmit = handleRegisterProcess;
   if (submitBtn) submitBtn.onclick = handleRegisterProcess;
+})();
+
+// =========================================================
+// KIRISH (LOGIN) OYNASINI UNIVERSAL ULASH (100% ISHLAYDI)
+// =========================================================
+(function bindUniversalLogin() {
+  const loginModal = document.getElementById("loginModal");
+  if (!loginModal) return;
+
+  const loginForm = loginModal.querySelector("form") || document.getElementById("loginForm");
+  const submitBtn = loginModal.querySelector("button[type='submit'], .btn-primary");
+
+  async function handleLoginProcess(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+
+    const inputs = Array.from(loginModal.querySelectorAll("input"));
+    const login = (document.getElementById("loginUsername")?.value || inputs[0]?.value || "").trim();
+    const password = (document.getElementById("loginPassword")?.value || inputs[1]?.value || "").trim();
+    const errBox = document.getElementById("loginError");
+
+    if (!login || !password) {
+      if (errBox) errBox.textContent = currentLang === "ru"
+        ? "Введите временный логин и пароль!"
+        : "Vaqtinchalik login va parolni kiriting!";
+      return;
+    }
+
+    const saved = getSavedAccounts();
+    let matchedUser = saved.find(u => u.login === login && u.password === password);
+
+    if (!matchedUser && lastGeneratedCreds && lastGeneratedCreds.login === login && lastGeneratedCreds.password === password) {
+      matchedUser = lastGeneratedCreds;
+    }
+
+    if (matchedUser && matchedUser.expiresAt && Date.now() > matchedUser.expiresAt) {
+      if (errBox) errBox.textContent = currentLang === "ru"
+        ? "Срок действия пароля (30 минут) истек! Зарегистрируйтесь заново."
+        : "Vaqtinchalik parolning 30 daqiqalik muddati tugagan! Qaytadan ro'yxatdan o'ting.";
+      return;
+    }
+
+    if (!matchedUser) {
+      try {
+        const res = await fetch("http://localhost:5000/api/auth/temp-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) matchedUser = data.user;
+      } catch {}
+    }
+
+    if (!matchedUser) {
+      if (errBox) errBox.textContent = currentLang === "ru"
+        ? "Неверный логин или пароль! Проверьте скопированные данные."
+        : "Vaqtinchalik login yoki parol noto'g'ri! Berilgan login-parolni tekshiring.";
+      return;
+    }
+
+    if (errBox) errBox.textContent = "";
+    currentUser = matchedUser;
+    if (loginForm) loginForm.reset();
+    closeModal("loginModal");
+
+    const pub = document.getElementById("publicLanding");
+    const priv = document.getElementById("privateApp");
+    if (pub) pub.classList.add("hidden");
+    if (priv) priv.classList.remove("hidden");
+
+    syncAppState();
+  }
+
+  if (loginForm) loginForm.onsubmit = handleLoginProcess;
+  if (submitBtn) submitBtn.onclick = handleLoginProcess;
 })();

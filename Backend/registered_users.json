@@ -97,5 +97,49 @@
     "password": "TMPYGU2587",
     "createdAt": "2026-12-10T15:35:19.051Z",
     "expiresAt": 1796918719051
+  },
+  {
+    "id": "1796917117945",
+    "firstName": "Durdona",
+    "lastName": "hgkdh",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_3550",
+    "password": "TMPVQ0TM27",
+    "createdAt": "2026-12-10T15:38:37.945Z",
+    "expiresAt": 1796918917945
+  },
+  {
+    "id": "1796917139255",
+    "firstName": "Durdona",
+    "lastName": "hgkdh",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_7358",
+    "password": "TMPGBNZS22",
+    "createdAt": "2026-12-10T15:38:59.255Z",
+    "expiresAt": 1796918939255
+  },
+  {
+    "id": "1796917199169",
+    "firstName": "Durdona",
+    "lastName": "hgkdh",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_2946",
+    "password": "TMPD3HQU85",
+    "createdAt": "2026-12-10T15:39:59.169Z",
+    "expiresAt": 1796918999169
+  },
+  {
+    "id": "1796917208854",
+    "firstName": "Durdona",
+    "lastName": "hgkdh",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_5108",
+    "password": "TMPZM4TI33",
+    "createdAt": "2026-12-10T15:40:08.855Z",
+    "expiresAt": 1796919008855
   }
 ]
