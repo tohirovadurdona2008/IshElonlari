@@ -64,5 +64,16 @@
     "password": "TMP5PHON96",
     "createdAt": "2026-12-10T15:59:53.693Z",
     "expiresAt": 1796920193693
+  },
+  {
+    "id": "1796918870433",
+    "firstName": "Durdona",
+    "lastName": "hgkdh",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_8590",
+    "password": "TMP472OV38",
+    "createdAt": "2026-12-10T16:07:50.433Z",
+    "expiresAt": 1796920670433
   }
 ]
