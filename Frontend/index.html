@@ -1486,6 +1486,7 @@
 <!-- END SHIFT FILTER -->
 
 
+
 <!-- CLEAN RADIUS BADGE -->
 <script>
 (function() {
@@ -1495,15 +1496,28 @@
     );
     if (!locEl) return;
 
-    const section = locEl.closest('section, .card, div[class]')?.parentElement || document;
-    const visibleCards = Array.from(section.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
-    const kmMatches = (section.innerText || '').match(/\d+(\.\d+)?\s*km\b/gi) || [];
-    const count = visibleCards.length > 0 ? visibleCards.length : kmMatches.length;
-
-    const detectBtn = Array.from(section.querySelectorAll('button')).find(b =>
+    const detectBtn = Array.from(document.querySelectorAll('button')).find(b =>
       (b.textContent || '').includes('Joylashuvimni aniqlash')
     );
     if (!detectBtn) return;
+
+    // Faqat geolokatsiya bo'limining o'z konteynerini topish (butun sahifani emas)
+    let nearSection = locEl.parentElement;
+    while (nearSection && nearSection !== document.body) {
+      if (nearSection.contains(detectBtn) && nearSection.querySelector('.clean-job-row')) {
+        break;
+      }
+      nearSection = nearSection.parentElement;
+    }
+
+    let count = 0;
+    if (nearSection && nearSection !== document.body) {
+      // Faqat "km" masofasi ko'rsatilgan yaqin atrofdagi e'lonlarni sanash
+      const nearCards = Array.from(nearSection.querySelectorAll('.clean-job-row')).filter(c =>
+        c.style.display !== 'none' && /\d+(\.\d+)?\s*km\b/i.test(c.innerText || '')
+      );
+      count = nearCards.length;
+    }
 
     let badge = document.getElementById('radiusHeaderBadge');
     if (!badge) {
@@ -1523,6 +1537,7 @@
 <!-- END CLEAN RADIUS BADGE -->
 </body>
 </html>
+
 
 
 
