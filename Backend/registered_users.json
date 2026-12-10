@@ -97,5 +97,27 @@
     "password": "TMP8W4WN74",
     "createdAt": "2026-12-10T16:39:41.766Z",
     "expiresAt": 1796922581766
+  },
+  {
+    "id": "1796922838383",
+    "firstName": "Durdona",
+    "lastName": "tohirova",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_7349",
+    "password": "TMPB74PL96",
+    "createdAt": "2026-12-10T17:13:58.383Z",
+    "expiresAt": 1796924638383
+  },
+  {
+    "id": "1796927322202",
+    "firstName": "Durdona",
+    "lastName": "tohirova",
+    "phone": "+998881234567",
+    "email": "durdonatohirova65@gmail.com",
+    "login": "durdona_2376",
+    "password": "TMPY2LCW93",
+    "createdAt": "2026-12-10T18:28:42.202Z",
+    "expiresAt": 1796929122202
   }
 ]
