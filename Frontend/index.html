@@ -1484,36 +1484,58 @@
 })();
 </script>
 <!-- END SHIFT FILTER -->
+
 <!-- RADIUS COUNTER UPGRADE -->
 <script>
 (function() {
   function updateRadiusCount() {
-    const locLabel = Array.from(document.querySelectorAll('*')).find(el =>
-      el.children.length === 0 && (el.textContent || '').includes('Joylashuv aniqlandi')
+    // "Jami: 54 ta e'lon" yozuvi bor namunaviy nishonni topib, uning dizaynini olish
+    const sampleBadge = Array.from(document.querySelectorAll('span, div, p')).find(el =>
+      el.children.length === 0 && /Jami:\s*\d+\s*ta e'lon/i.test((el.textContent || '').trim()) && el.id !== 'radiusHeaderBadge'
     );
-    if (!locLabel) return;
 
-    const headerBox = locLabel.parentElement;
-    if (!headerBox) return;
+    // Yaqin atrofdagi vakansiyalar sarlavhasini yoki blokini topish
+    const locEl = Array.from(document.querySelectorAll('div, p, span, label')).find(el =>
+      (el.textContent || '').includes('Joylashuv aniqlandi')
+    );
+    if (!locEl) return;
 
-    let badge = document.getElementById('radiusJobCountBadge');
+    const section = locEl.closest('section, .card, div[class], div[style]')?.parentElement || locEl.parentElement?.parentElement;
+    if (!section) return;
+
+    // Sarlavha qatorini topish (h1, h2, h3)
+    const heading = section.querySelector('h1, h2, h3');
+    if (!heading) return;
+
+    const headerRow = heading.parentElement;
+    let badge = document.getElementById('radiusHeaderBadge');
+
     if (!badge) {
       badge = document.createElement('span');
-      badge.id = 'radiusJobCountBadge';
-      badge.style.cssText = 'margin-left:auto;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;';
-      headerBox.style.display = 'flex';
-      headerBox.style.alignItems = 'center';
-      headerBox.style.flexWrap = 'wrap';
-      headerBox.style.gap = '8px';
-      headerBox.appendChild(badge);
+      badge.id = 'radiusHeaderBadge';
+      if (sampleBadge) {
+        badge.className = sampleBadge.className;
+        badge.style.cssText = sampleBadge.style.cssText;
+      } else {
+        badge.style.cssText = 'background:#eff6ff;color:#2563eb;padding:8px 18px;border-radius:12px;font-size:14px;font-weight:600;';
+      }
+      badge.style.marginLeft = 'auto';
+
+      // Sarlavha qatorini o'ng-chapga tekislash
+      const wrapper = headerRow.parentElement && headerRow.parentElement.children.length === 2 ? headerRow.parentElement : headerRow;
+      wrapper.style.display = 'flex';
+      wrapper.style.alignItems = 'center';
+      wrapper.style.justifyContent = 'space-between';
+      wrapper.style.flexWrap = 'wrap';
+      wrapper.style.gap = '12px';
+      wrapper.appendChild(badge);
     }
 
-    const container = headerBox.parentElement || document;
-    const radiusCards = Array.from(container.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
-    const kmMatches = (container.innerText || '').match(/\d+(\.\d+)?\s*km/gi) || [];
+    const visibleCards = Array.from(section.querySelectorAll('.clean-job-row')).filter(c => c.style.display !== 'none');
+    const kmMatches = (section.innerText || '').match(/\d+(\.\d+)?\s*km\b/gi) || [];
+    const count = visibleCards.length > 0 ? visibleCards.length : kmMatches.length;
 
-    const count = radiusCards.length > 0 ? radiusCards.length : kmMatches.length;
-    badge.textContent = `Yaqin atrofda: ${count} ta e'lon`;
+    badge.innerHTML = `Jami: <strong>${count}</strong> ta e'lon`;
   }
 
   setInterval(updateRadiusCount, 400);
@@ -1523,6 +1545,7 @@
 <!-- END RADIUS COUNTER -->
 </body>
 </html>
+
 
 
 
