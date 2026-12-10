@@ -1428,8 +1428,65 @@
   window.addEventListener('DOMContentLoaded', formatCleanCards);
 })();
 </script>
+<!-- SHIFT FILTER UPGRADE -->
+<script>
+(function() {
+  function initShiftFilter() {
+    const selects = Array.from(document.querySelectorAll('select'));
+    const locSelect = selects.find(s => (s.innerText || '').includes('Barcha hududlar'));
+    if (!locSelect || document.getElementById('shiftFilterSelect')) return;
+
+    const shiftSelect = document.createElement('select');
+    shiftSelect.id = 'shiftFilterSelect';
+    shiftSelect.className = locSelect.className;
+    shiftSelect.style.cssText = locSelect.style.cssText;
+    shiftSelect.innerHTML = `
+      <option value="">🕒 Barcha smenalar</option>
+      <option value="kunduzgi">☀️ Kunduzgi smena</option>
+      <option value="smenali">🔄 Smenali grafik (2/2, 6/1)</option>
+      <option value="5/2">📅 To'liq ish kuni (5/2)</option>
+      <option value="gibrid">💻 Gibrid / Masofaviy</option>
+      <option value="erkin">⚡ Erkin / Navbatchilik</option>
+    `;
+
+    locSelect.parentNode.insertBefore(shiftSelect, locSelect.nextSibling);
+
+    function applyShiftFilter() {
+      const val = shiftSelect.value.toLowerCase();
+      document.querySelectorAll('.clean-job-row').forEach(card => {
+        const shiftEl = card.querySelector('.cjr-shift');
+        const txt = (shiftEl ? shiftEl.textContent : card.innerText).toLowerCase();
+        if (!val || txt.includes(val)) {
+          card.style.removeProperty('display');
+        } else {
+          card.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
+    shiftSelect.addEventListener('change', applyShiftFilter);
+    setInterval(applyShiftFilter, 450);
+
+    // "Tozalash" tugmasi bosilganda smena filtrini ham tiklash
+    document.querySelectorAll('button').forEach(btn => {
+      if ((btn.textContent || '').trim() === 'Tozalash' && !btn.dataset.shiftReset) {
+        btn.dataset.shiftReset = 'true';
+        btn.addEventListener('click', () => {
+          shiftSelect.value = '';
+          applyShiftFilter();
+        });
+      }
+    });
+  }
+
+  setInterval(initShiftFilter, 400);
+  window.addEventListener('DOMContentLoaded', initShiftFilter);
+})();
+</script>
+<!-- END SHIFT FILTER -->
 </body>
 </html>
+
 
 
 
